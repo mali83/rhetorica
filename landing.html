@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rhetorica AI · תצפית מומחה על כל שיעור</title>
+<meta name="description" content="מעלים סרטון של שיעור או הרצאה ומקבלים דוח תצפית על רטוריקה, שפת גוף ופדגוגיה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<style>
+:root{
+  --paper:#f3f4f8; --paper-2:#e6e8f0;
+  --ink:#131735; --ink-soft:#3c4170;
+  --navy:#1a2049; --navy-2:#131735; --navy-3:#1f2657;
+  --accent:#00bfff; --accent-ink:#131735;
+  --light:#ffffff; --light-soft:#c9cce0;
+  --m:48px; --gap:24px;
+  --t-display:clamp(52px,7vw,124px);
+  --t-h2:clamp(36px,4.6vw,76px);
+  --t-h3:28px;
+  --t-body:18px;
+  --t-small:15px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Assistant',system-ui,sans-serif;font-size:var(--t-body);line-height:1.5;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--m)}
+h1,h2,h3{font-weight:800;letter-spacing:-0.03em;line-height:1}
+h2{font-size:var(--t-h2)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;font-size:18px;text-decoration:none;border:0;border-radius:0;cursor:pointer;transition:transform .2s var(--ease),background-color .2s}
+.btn:hover{background:#33ccff;transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;transition:text-underline-offset .2s var(--ease),color .2s}
+.link:hover{text-underline-offset:8px}
+
+/* ---------- top bar ---------- */
+.bar{position:absolute;inset-inline:0;top:0;z-index:5;height:88px;align-items:center}
+.wordmark{grid-column:1/4;font-weight:800;font-size:28px;text-decoration:none;letter-spacing:-0.02em;color:var(--light)}
+.wordmark span{color:var(--accent)}
+.bar nav{grid-column:6/10;display:flex;gap:32px}
+.bar nav a{color:var(--light);font-weight:600;text-decoration:none;transition:color .2s}
+.bar nav a:hover{color:var(--accent)}
+.bar .actions{grid-column:10/13;justify-self:end;display:flex;gap:24px;align-items:center}
+.lang{background:none;border:0;font:inherit;font-size:18px;font-weight:600;color:var(--light);cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.lang:hover{color:var(--accent)}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
+.mosaic{position:relative;height:44svh;min-height:300px;display:grid;grid-template-columns:2fr 1.3fr 1fr 1.6fr;background:var(--navy)}
+.mosaic>*{overflow:hidden;position:relative}
+.mosaic img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);transform:scale(1.08);animation:drift 24s ease-in-out infinite alternate}
+.mosaic .t-navy{background:var(--navy)}
+.mosaic .t-accent{background:var(--accent)}
+.mosaic::after{content:"";position:absolute;inset:0 0 auto 0;height:88px;background:rgba(19,23,53,.55);pointer-events:none}
+@keyframes drift{to{transform:scale(1.16) translateY(-2%)}}
+.score-tile{display:flex;flex-direction:column;justify-content:flex-end;padding:28px;color:var(--light)}
+.score-tile small{margin-top:8px}
+.score-tile b{font-size:clamp(48px,5vw,88px);font-weight:800;letter-spacing:-0.04em;line-height:1}
+.score-tile small{font-size:var(--t-small);color:var(--light-soft)}
+.hero-body{flex:1;padding-block:44px 56px;align-content:end}
+.hero-side{grid-column:1/6;align-self:end;display:flex;flex-direction:column;gap:12px;padding-bottom:10px}
+.hero-side p{font-size:18px;color:var(--ink-soft);max-width:30ch}
+.hero-main{grid-column:6/13}
+.hero h1{font-size:var(--t-display);line-height:.95;letter-spacing:-0.045em}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .line>span{display:block}
+.standfirst{margin-top:28px;font-size:22px;line-height:1.45;max-width:44ch}
+.hero-cta{margin-top:28px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+
+/* ---------- intro (name) ---------- */
+.intro{padding-block:200px 160px}
+.intro figure{grid-column:1/5}
+.intro-text{grid-column:6/13}
+.intro figure img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) contrast(1.08)}
+.intro figcaption{margin-top:12px;font-size:var(--t-small);color:var(--ink-soft)}
+.intro .cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:48px;align-self:start}
+.intro .cols p{max-width:38ch}
+.triad{margin-top:72px;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);list-style:none}
+.triad li{padding-top:20px;box-shadow:inset 0 6px 0 var(--ink)}
+.triad b{display:block;font-size:var(--t-h3);letter-spacing:-0.02em;line-height:1.1;margin-bottom:8px}
+
+/* ---------- pace test (live thing) ---------- */
+.pace{background:var(--navy);color:var(--light);padding-block:160px}
+.pace h2{grid-column:6/13}
+.pace .lede{grid-column:6/13;margin-top:24px;max-width:46ch;color:var(--light-soft)}
+.pace .passage{grid-column:6/13;margin-top:56px;font-size:22px;line-height:1.6;max-width:60ch;padding-inline-start:24px;box-shadow:inset -6px 0 0 var(--accent)}
+.pace .panel{grid-column:1/5;grid-row:1/5;align-self:end;display:flex;flex-direction:column;gap:20px}
+.meter{height:160px;display:flex;align-items:flex-end;gap:4px;background:var(--navy-2);padding:16px}
+.meter i{flex:1;background:var(--accent);height:4%;transition:height .12s linear}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.readout b{display:block;font-size:76px;font-weight:800;letter-spacing:-0.03em;line-height:1}
+.readout span{font-size:var(--t-small);color:var(--light-soft)}
+.pace .note{font-size:var(--t-small);color:var(--light-soft)}
+.pace .result{font-size:var(--t-body)}
+.pace .btn.stop{background:var(--light)}
+.no-js .pace .panel{display:none}
+
+/* ---------- report chapters ---------- */
+.chapter{position:relative;min-height:100svh;color:var(--light);overflow:hidden}
+.chapter .field{position:absolute;inset:0;background:var(--c);transition:clip-path .9s var(--ease)}
+.js .chapter .field{clip-path:inset(20px)}
+.js .chapter.in .field{clip-path:inset(0)}
+.chapter.on-accent{color:var(--accent-ink)}
+.chapter .ct{position:absolute;top:32px;inset-inline-start:32px;font-size:36px;max-width:12ch;line-height:1.05}
+.chapter .cs{position:absolute;bottom:32px;inset-inline-start:32px;max-width:32ch;font-size:18px}
+.chapter .cl{position:absolute;bottom:32px;inset-inline-end:32px;font-size:18px}
+.chapter .frag{position:absolute;top:112px;left:50%;width:min(480px,calc((100svh - 230px)*.75));aspect-ratio:3/4;transform:translateX(-50%) scale(.92);transition:transform .8s var(--ease)}
+.chapter.in .frag{transform:translateX(-50%) scale(1)}
+.no-js .chapter .frag{transform:translateX(-50%)}
+
+/* product interface fragments, drawn as the app draws them */
+[data-ui]{background:#fff;color:#1a2049;border-radius:20px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;font-size:18px;line-height:1.4;overflow:hidden}
+[data-ui] .k{font-size:14px;color:#6b7194;font-weight:600}
+[data-ui] .big{font-size:132px;font-weight:800;letter-spacing:-0.04em;line-height:.9}
+[data-ui] .tag{align-self:flex-start;background:#e6f8ff;color:#0077a8;font-weight:700;padding:6px 12px;border-radius:999px;font-size:14px}
+[data-ui] .row{display:flex;justify-content:space-between;gap:12px;padding:16px 18px;background:#f3f4f8;border-radius:12px}
+[data-ui] .bars{flex:1;display:flex;align-items:flex-end;gap:10px;min-height:160px;max-height:300px}
+[data-ui] .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:#6b7194;text-align:center}
+[data-ui] .bars i{width:100%;background:#00bfff;border-radius:6px 6px 0 0}
+[data-ui] .gap{background:#fff1ee;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
+[data-ui] .gap .pts{color:#b02e14;font-weight:800}
+[data-ui] .str{background:#ecfbf4;border-radius:14px;padding:20px}
+[data-ui] .tl{display:grid;grid-template-columns:auto 1fr;gap:18px 16px;align-items:baseline}
+[data-ui] .tl time{font-weight:800;color:#0077a8;font-variant-numeric:tabular-nums}
+[data-ui] .tip{background:#1a2049;color:#fff;border-radius:14px;padding:22px;font-size:20px}
+[data-ui] .tip .k{color:#9fdcf5}
+[data-ui] .sample{font-size:14px;color:#6b7194}
+
+/* ---------- how it works ---------- */
+.how{padding-block:200px}
+.how ol{list-style:none;grid-column:1/13;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);row-gap:56px}
+.how li{grid-column-end:span 6}
+.how li:nth-child(1){grid-column-start:1}
+.how li:nth-child(2){grid-column-start:3}
+.how li:nth-child(3){grid-column-start:5}
+.how li:nth-child(4){grid-column-start:7}
+.how h2,.how h3{font-size:clamp(36px,4.4vw,72px);line-height:1;white-space:nowrap}
+.how p{margin-top:12px;max-width:36ch;font-size:18px;color:var(--ink-soft)}
+.how li:last-child h3{color:#0077a8}
+
+/* ---------- institutions split ---------- */
+.inst{display:grid;grid-template-columns:1fr 1fr}
+.inst .light{background:var(--paper-2);min-height:90svh;padding:120px var(--m) 56px;display:flex;flex-direction:column;justify-content:space-between}
+.inst h2 span{display:block}
+.inst h2 span:nth-child(2){text-align:end}
+.inst .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.inst .foot p{max-width:34ch}
+.inst .rows{display:grid;grid-auto-rows:1fr;color:var(--light)}
+.inst .rows>div{display:grid;grid-template-columns:5fr 4fr 3fr;gap:20px;padding:28px;align-items:start}
+.inst .rows>div:nth-child(odd){background:var(--navy-2)}
+.inst .rows>div:nth-child(even){background:var(--navy)}
+.inst .rows h3{font-size:var(--t-h3);letter-spacing:-0.02em;line-height:1.1}
+.inst .rows p{font-size:18px;color:var(--light-soft)}
+.inst .rows ul{list-style:none;font-size:15px;color:var(--light)}
+
+/* ---------- faq ---------- */
+.faq-head{background:var(--accent);color:var(--accent-ink);min-height:40svh;display:flex;align-items:flex-end;padding:56px var(--m)}
+.faq-head h2{font-size:clamp(52px,7vw,124px);letter-spacing:-0.045em}
+.band{padding-block:56px}
+.band:nth-of-type(odd){background:var(--paper)}
+.band:nth-of-type(even){background:var(--paper-2)}
+.band h3{grid-column:1/6;font-size:28px;letter-spacing:-0.02em;line-height:1.15}
+.band p{grid-column:7/13;max-width:56ch}
+
+/* ---------- contact ---------- */
+.contact{background:var(--navy);color:var(--light);padding-block:160px 120px;align-items:start}
+.contact .say{grid-column:1/6;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-0.02em}
+.contact h2{font-size:var(--t-h2);margin-bottom:24px}
+.contact figure{grid-column:6/8;margin-top:8px}
+.contact figure img{width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.08)}
+.contact form{grid-column:8/13;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact label{display:flex;flex-direction:column;gap:6px;font-size:var(--t-small);font-weight:600;color:var(--light-soft)}
+.contact label.full{grid-column:1/-1}
+.contact input,.contact textarea{font:inherit;font-size:18px;color:var(--light);background:var(--navy-3);border:2px solid transparent;border-radius:0;padding:12px 14px;transition:border-color .2s}
+.contact input:focus,.contact textarea:focus{outline:none;border-color:var(--accent)}
+.contact textarea{min-height:120px;resize:vertical}
+.contact input,.contact textarea{width:100%;min-width:0}
+.contact .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.contact .sendrow{grid-column:1/-1;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.contact .status{font-size:var(--t-small);color:var(--light-soft)}
+
+/* ---------- footer ---------- */
+footer{background:var(--accent);color:var(--accent-ink);padding-top:96px;overflow:hidden}
+.places{grid-column:1/6;list-style:none;display:flex;flex-direction:column;gap:8px}
+.places a{font-size:36px;font-weight:800;letter-spacing:-0.02em;text-decoration:none;transition:opacity .2s}
+.places a:hover{opacity:.7}
+.cols3{grid-column:7/13;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);font-size:var(--t-small)}
+.cols3 ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.cols3 a{text-decoration:none}
+.cols3 a:hover{text-decoration:underline}
+.credits{grid-column:1/13;margin-top:72px;font-size:15px;max-width:75ch}
+.legal{grid-column:1/13;margin-top:32px;display:flex;justify-content:space-between;font-size:15px}
+.giant{direction:ltr;margin-top:56px;font-size:20.5vw;font-weight:800;letter-spacing:-0.06em;line-height:.8;white-space:nowrap;height:.62em;overflow:hidden;padding-inline:var(--m);color:var(--navy)}
+
+/* ---------- motion ---------- */
+.js [data-r]{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0) * 80ms)}
+.js .in [data-r],.js [data-r].in{opacity:1;transform:none}
+.js .hero h1 .line>span{transform:translateY(105%);transition:transform .9s var(--ease)}
+.js .hero h1 .line:nth-child(2)>span{transition-delay:.11s}
+.js .loaded .hero h1 .line>span,.js body.loaded .hero h1 .line>span{transform:none}
+.js .hero .after{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) .55s,transform .7s var(--ease) .55s}
+.js body.loaded .hero .after{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .js [data-r],.js .hero .after,.js .hero h1 .line>span{opacity:1;transform:none}
+  .js .chapter .field{clip-path:none}
+  .chapter .frag{transform:translateX(-50%)!important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- tablet ---------- */
+@media (max-width:1024px){
+  .bar nav{display:none}
+  .inst{grid-template-columns:1fr}
+  .inst .light{min-height:70svh}
+  .intro figure{grid-column:1/5}
+  .intro .cols{grid-template-columns:1fr}
+  .how h2,.how h3{white-space:normal}
+  .how li{grid-column-end:span 8}
+  .how li:nth-child(4){grid-column-start:5}
+  .contact .say{font-size:22px;grid-column:1/8}
+  .contact figure{grid-column:9/13}
+  .contact form{grid-column:1/13;margin-top:56px}
+}
+/* ---------- phone ---------- */
+@media (max-width:700px){
+  :root{--m:20px;--gap:12px;--t-body:17px}
+  .grid{grid-template-columns:1fr}
+  .grid>*{grid-column:1/-1!important;grid-row:auto!important}
+  .bar{height:72px}
+  .bar .actions{gap:16px}
+  .bar .actions .btn{display:none}
+  .mosaic{height:34svh;min-height:220px;grid-template-columns:1.4fr 1fr 1fr}
+  .mosaic>:nth-child(4){display:none}
+  .score-tile{padding:16px}
+  .hero-body{padding-block:28px 32px}
+  .hero h1{font-size:12.5vw}
+  .hero-side{order:2;margin-top:20px}
+  .standfirst{font-size:18px}
+  .intro{padding-block:120px}
+  .intro figure{max-width:70%;margin-bottom:40px}
+  .triad{grid-template-columns:1fr}
+  .pace{padding-block:120px}
+  .pace .panel{margin-top:40px}
+  .chapter .field{display:none}
+  .chapter{background:var(--c);min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding:32px 20px 40px}
+  .chapter .ct,.chapter .cs,.chapter .cl{position:relative;inset:auto;max-width:none}
+  .chapter .ct{font-size:28px}
+  .chapter .frag,.chapter.in .frag{position:relative;top:auto;left:auto;width:100%;aspect-ratio:auto;transform:none!important}
+  [data-ui]{padding:20px;gap:12px;font-size:15px}
+  [data-ui] .big{font-size:72px}
+  [data-ui] .bars{flex:none;height:220px;min-height:0}
+  .how{padding-block:120px}
+  .how ol{grid-template-columns:1fr;row-gap:40px}
+  .how li{grid-column:1/-1!important}
+  .how li:nth-child(2){padding-inline-start:6vw}
+  .how li:nth-child(3){padding-inline-start:12vw}
+  .how li:nth-child(4){padding-inline-start:18vw}
+  .how h2,.how h3{font-size:8.4vw;white-space:normal}
+  .inst .light{padding:80px var(--m) 40px;min-height:auto;gap:48px}
+  .inst h2{font-size:10vw}
+  .inst .foot{flex-direction:column;align-items:flex-start}
+  .inst .rows>div{grid-template-columns:1fr;gap:10px;padding:24px 20px}
+  .inst .rows ul{display:flex;flex-wrap:wrap;gap:0 6px}
+  .inst .rows ul li:not(:last-child)::after{content:","}
+  .faq-head{min-height:30svh;padding:32px var(--m)}
+  .faq-head h2{font-size:13vw}
+  .band{padding-block:32px}
+  .band p{margin-top:12px}
+  .band h3{font-size:22px}
+  .contact{padding-block:120px 96px}
+  .contact .say{font-size:24px}
+  .contact figure{max-width:96px;margin-block:32px}
+  .contact form{grid-template-columns:1fr}
+  .cols3{grid-template-columns:1fr 1fr;margin-top:40px}
+  .legal{gap:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar grid">
+  <a class="wordmark" href="#top">Rhetorica <span>AI</span></a>
+  <nav aria-label="ראשי">
+    <a href="#report" data-i18n="nav_report">מה יש בדוח</a>
+    <a href="#institutions" data-i18n="nav_inst">למוסדות חינוך</a>
+  </nav>
+  <div class="actions">
+    <button class="lang" type="button" id="langBtn" lang="en">English</button>
+    <a class="btn" href="/app" data-i18n="nav_cta">לנתח שיעור</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="mosaic" aria-hidden="false">
+      <div><img src="landing-assets/cicero.jpg" width="1600" height="1042" alt="ציור קיר של קיקרו נואם בסנאט הרומי, צ'זארה מקארי, 1889" data-i18n-alt="alt_cicero"></div>
+      <div><img src="landing-assets/teacher-1924.jpg" width="1400" height="1229" alt="מורה מצביעה על הלוח מול כיתה, איור מ-1924" data-i18n-alt="alt_teacher"></div>
+      <div class="t-navy score-tile" data-ui-tile>
+        <b>87.4</b>
+        <small data-i18n="tile_k">ציון כולל, מתוך דוח לדוגמה</small>
+      </div>
+      <div><img src="landing-assets/classroom-1923.jpg" width="1600" height="1036" alt="מורה מסביר שרטוט על הלוח, צילום מ-1923" data-i18n-alt="alt_classroom"></div>
+    </div>
+    <div class="hero-body grid">
+      <div class="hero-main">
+        <h1 id="h1"><span class="line"><span data-i18n="h1a">תצפית מומחה</span></span><span class="line"><span data-i18n="h1b">על כל שיעור</span></span></h1>
+        <p class="standfirst after" data-i18n="standfirst">מעלים סרטון של שיעור או הרצאה, ו-Rhetorica AI מחזירה דוח תצפית על רטוריקה, שפת גוף ופדגוגיה: ציון, רגעים מסומנים בזמן ותיקון לכל פער.</p>
+        <div class="hero-cta after">
+          <a class="btn" href="/app" data-i18n="hero_cta">לנתח שיעור עכשיו</a>
+          <a class="link" href="#institutions" data-i18n="hero_link">למוסדות חינוך</a>
+        </div>
+      </div>
+      <div class="hero-side after">
+        <p data-i18n="hero_note">בעברית ובאנגלית. בלי הרשמה. הסרטון נמחק מיד בסוף הניתוח.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro grid" aria-labelledby="name-h">
+    <figure data-r>
+      <img src="landing-assets/aristotle.jpg" width="1000" height="1338" alt="פסל ראש של אריסטו משיש" loading="lazy" data-i18n-alt="alt_aristotle">
+      <figcaption data-i18n="cap_aristotle">אריסטו. העתק רומי לפי ליסיפוס, מוזיאון אלטמפס, רומא.</figcaption>
+    </figure>
+    <div class="intro-text">
+    <h2 id="name-h" data-r data-i18n="name_h">שם שנכתב לפני 2,300 שנה</h2>
+    <div class="cols">
+      <p data-r style="--i:1" data-i18n="name_p1">Rhetorica הוא השם הלטיני של ספרו של אריסטו על אמנות השכנוע. אריסטו שאל מה גורם לקהל להקשיב לדובר ולהאמין לו, ומצא שלוש תשובות.</p>
+      <p data-r style="--i:2" data-i18n="name_p2">את אותן שאלות אנחנו שואלים על כל שיעור. רק שבמקום ספר יש סרטון, ובמקום משקיף בשורה האחרונה יש מודל שצפה בשיעור מההתחלה ועד הסוף.</p>
+    </div>
+    <ul class="triad">
+      <li data-r style="--i:2"><b data-i18n="tri1_h">מי שמדבר</b><span data-i18n="tri1_p">עמידה, תנועה, קשר עין וביטחון מול הכיתה.</span></li>
+      <li data-r style="--i:3"><b data-i18n="tri2_h">איך זה נשמע</b><span data-i18n="tri2_p">קצב, גובה קול, הפסקות ומה הם עושים לקהל.</span></li>
+      <li data-r style="--i:4"><b data-i18n="tri3_h">מה נאמר</b><span data-i18n="tri3_p">מבנה השיעור, מעברים, שאלות ודוגמאות.</span></li>
+    </ul>
+    </div>
+  </section>
+
+  <section class="pace grid" aria-labelledby="pace-h">
+    <h2 id="pace-h" data-r data-i18n="pace_h">כמה מהר אתם מדברים?</h2>
+    <p class="lede" data-r style="--i:1" data-i18n="pace_lede">קראו את הקטע בקול, כאילו אתם מול כיתה. הדפדפן ימדוד את הקצב ואת טווח הקול שלכם, כמו שהדוח עושה לכל שלב בשיעור.</p>
+    <p class="passage" id="passage" data-r style="--i:2" data-i18n="passage">בוקר טוב לכולם. היום נדבר על שאלה אחת פשוטה: למה אנחנו זוכרים שיעורים מסוימים שנים אחרי שהם נגמרו? התשובה כמעט אף פעם לא נמצאת בחומר עצמו. היא נמצאת באדם שעומד מול הכיתה, בקול שלו, בהפסקות שהוא עושה, ובשאלה ששאל בדיוק ברגע הנכון.</p>
+    <div class="panel" data-r style="--i:3">
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <div class="readout" aria-live="polite">
+        <div><b id="wpm">–</b><span data-i18n="ro_wpm">מילים לדקה</span></div>
+        <div><b id="range">–</b><span data-i18n="ro_range">טווח קול (Hz)</span></div>
+      </div>
+      <p class="result" id="result" aria-live="polite"></p>
+      <button class="btn" type="button" id="paceBtn" data-i18n="pace_start">להתחיל לקרוא</button>
+      <p class="note" data-i18n="pace_note">ההקלטה נשארת בדפדפן ולא נשמרת. בלי מיקרופון נמדד רק הקצב.</p>
+    </div>
+  </section>
+
+  <div id="report">
+    <section class="chapter" style="--c:var(--navy)" aria-labelledby="ch1">
+      <div class="field"></div>
+      <h2 class="ct" id="ch1" data-i18n="ch1_h">מה יש בדוח: ציון אחד</h2>
+      <div class="frag" data-ui>
+        <span class="k" data-i18n="f_score">ציון כולל לשיעור</span>
+        <span class="big">87.4</span>
+        <span class="tag" data-i18n="f_tag">סגנון הוראה: הסבר ממוקד</span>
+        <div class="row"><span data-i18n="f_dur">משך השיעור</span><b>41:20</b></div>
+        <div class="row"><span data-i18n="f_aud">קהל יעד</span><b data-i18n="f_aud_v">כיתות ז׳–ט׳</b></div>
+        <div class="row"><span data-i18n="f_addr">פנייה בדוח</span><b data-i18n="f_addr_v">לשון נקבה</b></div>
+        <div class="row"><span data-i18n="f_wpm">קצב דיבור</span><b data-i18n="f_wpm_v">142 מילים לדקה</b></div>
+        <span class="sample" data-i18n="f_sample">דוח לדוגמה</span>
+      </div>
+      <p class="cs" data-i18n="ch1_p">ציון מ-0 עד 100 לשיעור כולו, מכויל לגיל הקהל שבחרתם, ותגית שמתארת את סגנון ההוראה.</p>
+      <a class="cl link" href="/app" data-i18n="ch_link">לנתח שיעור</a>
+    </section>
+
+    <section class="chapter on-accent" style="--c:var(--accent)" aria-labelledby="ch2">
+      <div class="field"></div>
+      <h2 class="ct" id="ch2" data-i18n="ch2_h">קצב וגובה קול</h2>
+      <div class="frag" data-ui>
+        <span class="k" data-i18n="f_pace">קצב דיבור ממוצע</span>
+        <span class="big">142</span>
+        <span class="k" data-i18n="f_pitch">גובה קול לפי שלבי השיעור</span>
+        <div class="bars">
+          <div><span>160Hz</span><i style="height:50%"></i><span data-i18n="ph1">פתיחה</span></div>
+          <div><span>240Hz</span><i style="height:85%"></i><span data-i18n="ph2">אתגר</span></div>
+          <div><span>140Hz</span><i style="height:45%"></i><span data-i18n="ph3">גוף השיעור</span></div>
+          <div><span>210Hz</span><i style="height:70%"></i><span data-i18n="ph4">דיון</span></div>
+          <div><span>170Hz</span><i style="height:55%"></i><span data-i18n="ph5">מענה</span></div>
+          <div><span>250Hz</span><i style="height:90%"></i><span data-i18n="ph6">סיכום</span></div>
+        </div>
+        <span class="sample" data-i18n="f_sample">דוח לדוגמה</span>
+      </div>
+      <p class="cs" data-i18n="ch2_p">כמה מילים בדקה, ואיך הקול עולה ויורד בין הפתיחה, ההסבר, הדיון והסיכום.</p>
+      <a class="cl link" href="/app" data-i18n="ch_link">לנתח שיעור</a>
+    </section>
+
+    <section class="chapter" style="--c:var(--navy-2)" aria-labelledby="ch3">
+      <div class="field"></div>
+      <h2 class="ct" id="ch3" data-i18n="ch3_h">חוזקות, ופערים עם תיקון</h2>
+      <div class="frag" data-ui>
+        <div class="str"><b data-i18n="f_s_h">קשר עין עם כל הכיתה</b><br><span data-i18n="f_s_p">המבט עובר בין כל השורות, גם האחוריות, לאורך כל ההסבר.</span></div>
+        <div class="gap">
+          <b data-i18n="f_g_h">מונוטוניות בזמן ההסבר</b>
+          <span class="pts" data-i18n="f_g_pts">‎-4.2 נק׳</span>
+          <span data-i18n="f_g_p">בין הדקה ה-12 ל-19 הקול נשאר באותו גובה, והכיתה מתחילה לדבר.</span>
+          <span><b data-i18n="f_g_fix">איך לתקן:</b> <span data-i18n="f_g_fix_p">שנו את גובה הקול כשאתם עוברים מהגדרה לדוגמה.</span></span>
+        </div>
+        <div class="gap">
+          <b data-i18n="f_g2_h">גב ללוח בזמן כתיבה</b>
+          <span class="pts" data-i18n="f_g2_pts">‎-2.1 נק׳</span>
+          <span data-i18n="f_g2_p">ההסבר ממשיך בזמן הכתיבה, והקול הולך לאיבוד.</span>
+        </div>
+        <span class="sample" data-i18n="f_sample">דוח לדוגמה</span>
+      </div>
+      <p class="cs" data-i18n="ch3_p">מה עבד, מה עלה נקודות, ומה בדיוק לעשות אחרת בשיעור הבא.</p>
+      <a class="cl link" href="/app" data-i18n="ch_link">לנתח שיעור</a>
+    </section>
+
+    <section class="chapter" style="--c:var(--navy-3)" aria-labelledby="ch4">
+      <div class="field"></div>
+      <h2 class="ct" id="ch4" data-i18n="ch4_h">ציר זמן וטיפ זהב</h2>
+      <div class="frag" data-ui>
+        <span class="k" data-i18n="f_tl">רגעים בשיעור</span>
+        <div class="tl">
+          <time>02:15</time><span data-i18n="f_t1">שאלה פתוחה לכיתה. שלוש ידיים עולות.</span>
+          <time>14:40</time><span data-i18n="f_t2">הסבר של שבע דקות בלי עצירה.</span>
+          <time>26:30</time><span data-i18n="f_t3">דוגמה מהחיים מחזירה את הקשב.</span>
+          <time>33:50</time><span data-i18n="f_t5">מעבר חד לתרגיל, בלי הסבר מה עושים.</span>
+          <time>38:05</time><span data-i18n="f_t4">סיכום יחד עם התלמידים.</span>
+        </div>
+        <div class="tip"><span class="k" data-i18n="f_tip_k">טיפ זהב</span><br><b data-i18n="f_tip">אחרי כל שאלה, חכו שלוש שניות. השקט הוא חלק מהשאלה.</b></div>
+        <span class="sample" data-i18n="f_sample">דוח לדוגמה</span>
+      </div>
+      <p class="cs" data-i18n="ch4_p">הרגעים החשובים מסומנים בדקה ובשנייה, כדי שתוכלו לחזור אליהם בסרטון.</p>
+      <a class="cl link" href="/app" data-i18n="ch_link">לנתח שיעור</a>
+    </section>
+  </div>
+
+  <section class="how grid" aria-labelledby="how-h">
+    <ol>
+      <li data-r><h2 id="how-h" data-i18n="how1_h">קודם מעלים את השיעור.</h2><p data-i18n="how1_p">קובץ וידאו או שמע מהטלפון או מהמחשב, או הקלטה ישירה מהמצלמה בדפדפן.</p></li>
+      <li data-r style="--i:1"><h3 data-i18n="how2_h">אחר כך בוחרים קהל.</h3><p data-i18n="how2_p">כיתות ד׳–ו׳, ז׳–ט׳, י׳–י״ב או מבוגרים, ופנייה בלשון זכר או נקבה. הניתוח מכויל לבחירה.</p></li>
+      <li data-r style="--i:2"><h3 data-i18n="how3_h">כעבור דקות, הדוח.</h3><p data-i18n="how3_p">ציון, קצב, גובה קול, חוזקות, פערים, ציר זמן וטיפ זהב. מורידים כ-PDF או שולחים במייל.</p></li>
+      <li data-r style="--i:3"><h3 data-i18n="how4_h">בשיעור הבא משווים.</h3><p data-i18n="how4_p">מעלים את הדוח הקודם, ו-Rhetorica מראה אילו פערים נסגרו ואילו עדיין חוזרים.</p></li>
+    </ol>
+  </section>
+
+  <section class="inst" id="institutions" aria-labelledby="inst-h">
+    <div class="light">
+      <h2 id="inst-h" data-r><span data-i18n="inst_h1">לכל צוות ההוראה,</span><span data-i18n="inst_h2">לא רק למורה אחד</span></h2>
+      <div class="foot" data-r style="--i:1">
+        <p data-i18n="inst_p">בתי ספר, מכללות ואוניברסיטאות יכולים לתת לכל מורה ומרצה תצפית מומחה, בלי לחכות לתור של המדריך. ספרו לנו על הצוות ונחזור אליכם.</p>
+        <a class="btn" href="#contact" data-i18n="inst_cta">להשאיר פרטים</a>
+      </div>
+    </div>
+    <div class="rows">
+      <div data-r><h3 data-i18n="r1_h">מעקב התקדמות</h3><p data-i18n="r1_p">השוואה בין דוח קודם לנוכחי: הפרש בציון, פערים שנסגרו ופערים שחוזרים.</p><ul><li data-i18n="r1_a">ציון קודם</li><li data-i18n="r1_b">פערים שנסגרו</li><li data-i18n="r1_c">המלצה לשיעור הבא</li></ul></div>
+      <div data-r style="--i:1"><h3 data-i18n="r2_h">פרטיות</h3><p data-i18n="r2_p">הסרטון נמחק מהשרת, מאחסון הענן וממנוע ה-AI מיד בסוף הניתוח. הדוח נשאר רק אצלכם.</p><ul><li data-i18n="r2_a">מחיקה מיידית</li><li data-i18n="r2_b">בלי ארכיון</li><li data-i18n="r2_c">בלי הרשמה</li></ul></div>
+      <div data-r style="--i:2"><h3 data-i18n="r3_h">תצפית חיה</h3><p data-i18n="r3_p">מקליטים שיעור ישירות מהמצלמה והמיקרופון של המחשב, בלי להעלות קובץ.</p><ul><li data-i18n="r3_a">מצלמה</li><li data-i18n="r3_b">מיקרופון</li><li data-i18n="r3_c">בלי קבצים</li></ul></div>
+      <div data-r style="--i:3"><h3 data-i18n="r4_h">עברית ואנגלית</h3><p data-i18n="r4_p">הממשק, הדוח והמייל בשתי השפות, והפנייה בלשון זכר או נקבה.</p><ul><li data-i18n="r4_a">עברית</li><li data-i18n="r4_b">English</li><li data-i18n="r4_c">זכר או נקבה</li></ul></div>
+      <div data-r style="--i:4"><h3 data-i18n="r5_h">דוח לשיתוף</h3><p data-i18n="r5_p">PDF מעוצב להורדה או לשליחה במייל, לשיחת משוב עם רכז או מנחה.</p><ul><li data-i18n="r5_a">PDF</li><li data-i18n="r5_b">מייל</li><li data-i18n="r5_c">שיחת משוב</li></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-h">
+    <div class="faq-head"><h2 id="faq-h" data-r data-i18n="faq_h">שאלות ותשובות</h2></div>
+    <div class="band grid"><h3 data-r data-i18n="q1">מה Rhetorica רואה בסרטון?</h3><p data-r style="--i:1" data-i18n="a1">מה שמשקיף מנוסה היה רואה מהשורה האחרונה: איך אתם עומדים ונעים, קשר עין, קצב הדיבור וגובה הקול, מבנה השיעור והמעברים בין השלבים. את הניתוח עושה מודל Gemini של Google לפי הנחיות של מומחה לרטוריקה ולפדגוגיה.</p></div>
+    <div class="band grid"><h3 data-r data-i18n="q2">כמה זמן לוקח ניתוח?</h3><p data-r style="--i:1" data-i18n="a2">בדרך כלל כמה דקות, לפי אורך הסרטון. אפשר להשאיר את הדף פתוח ולחזור אליו כשהדוח מוכן.</p></div>
+    <div class="band grid"><h3 data-r data-i18n="q3">מה קורה לסרטון אחרי הניתוח?</h3><p data-r style="--i:1" data-i18n="a3">הוא נמחק. בסוף כל ניתוח המערכת מוחקת את הקובץ מהשרת, מאחסון הענן וממנוע ה-AI. הדוח נשלח לדפדפן שלכם ולא נשמר אצלנו.</p></div>
+    <div class="band grid"><h3 data-r data-i18n="q4">אילו קבצים אפשר להעלות?</h3><p data-r style="--i:1" data-i18n="a4">וידאו ושמע: MP4, MOV, WebM, MP3, WAV ו-M4A. אפשר גם להקליט ישירות מהמצלמה בלי קובץ בכלל.</p></div>
+    <div class="band grid"><h3 data-r data-i18n="q5">צריך להירשם?</h3><p data-r style="--i:1" data-i18n="a5">לא. נכנסים, מעלים שיעור ומקבלים דוח. את הדוח שומרים כ-PDF או שולחים למייל.</p></div>
+  </section>
+
+  <section class="contact grid" id="contact" aria-labelledby="contact-h">
+    <div class="say" data-r>
+      <h2 id="contact-h" data-i18n="c_h">למוסדות חינוך</h2>
+      <p data-i18n="c_p">מנהלים בית ספר, מכללה או צוות מרצים? ספרו לנו כמה מורים יש בצוות, ונבנה איתכם תצפיות לכולם.</p>
+    </div>
+    <figure data-r style="--i:1"><img src="landing-assets/lecture-helsinki.jpg" width="1200" height="900" alt="הרצאה במתמטיקה באולם אוניברסיטה" loading="lazy" data-i18n-alt="alt_lecture"></figure>
+    <form id="contactForm" data-r style="--i:2" novalidate>
+      <label><span data-i18n="c_name">שם</span><input name="name" required maxlength="120" autocomplete="name"></label>
+      <label><span data-i18n="c_email">אימייל</span><input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"></label>
+      <label class="full"><span data-i18n="c_org">מוסד ותפקיד</span><input name="institution" maxlength="200" autocomplete="organization"></label>
+      <label class="full"><span data-i18n="c_msg">מה תרצו לספר לנו?</span><textarea name="message" maxlength="3000"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="sendrow">
+        <button class="btn" type="submit" data-i18n="c_send">לשלוח</button>
+        <p class="status" id="formStatus" role="status"></p>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="grid">
+    <ul class="places">
+      <li><a href="/app" data-i18n="ft_app">לנתח שיעור</a></li>
+      <li><a href="#contact" data-i18n="ft_contact">למוסדות חינוך</a></li>
+    </ul>
+    <div class="cols3">
+      <ul><li><a href="#report" data-i18n="nav_report">מה יש בדוח</a></li><li><a href="#institutions" data-i18n="ft_inst">פרטיות ומעקב</a></li></ul>
+      <ul><li><a href="#faq-h" data-i18n="faq_h">שאלות ותשובות</a></li><li><a href="#contact" data-i18n="ft_contact2">יצירת קשר</a></li></ul>
+      <ul><li><a href="/app" data-i18n="ft_app2">האפליקציה</a></li></ul>
+    </div>
+    <p class="credits" data-i18n="credits">תמונות: "Cicero Denounces Catiline", צ'זארה מקארי, 1889; "Teacher at blackboard", 1924; "Education, school, classroom" Fortepan 3612, 1923; "Aristotle Altemps Inv8575" לפי ליסיפוס; "Mathematics lecture at the Helsinki University of Technology", Tungsten. כולן נחלת הכלל, דרך Wikimedia Commons.</p>
+    <div class="legal"><span>© 2026 Rhetorica AI</span><a href="#top" data-i18n="ft_top">חזרה למעלה</a></div>
+  </div>
+  <div class="giant" aria-hidden="true">Rhetorica</div>
+</footer>
+
+<script>
+(function(){
+  var EN={
+    nav_report:"What’s in the report",nav_inst:"For schools",nav_cta:"Analyse a lesson",
+    h1a:"An expert observer",h1b:"for every lesson",
+    standfirst:"Upload a video of a lesson or lecture and Rhetorica AI returns an observation report on rhetoric, body language and pedagogy: a score, moments marked by time, and a fix for every gap.",
+    hero_cta:"Analyse a lesson now",hero_link:"For schools and colleges",hero_note:"Hebrew and English. No sign-up. The video is deleted as soon as the analysis ends.",
+    tile_k:"Overall score, from a sample report",
+    alt_cicero:"Fresco of Cicero addressing the Roman Senate, Cesare Maccari, 1889",alt_teacher:"A teacher pointing at the blackboard in front of a class, illustration from 1924",alt_classroom:"A teacher explaining a drawing on the blackboard, photograph from 1923",alt_aristotle:"Marble portrait bust of Aristotle",alt_lecture:"A mathematics lecture in a university hall",
+    cap_aristotle:"Aristotle. Roman copy after Lysippos, Palazzo Altemps, Rome.",
+    name_h:"A name written 2,300 years ago",
+    name_p1:"Rhetorica is the Latin title of Aristotle’s book on the art of persuasion. He asked what makes an audience listen to a speaker and believe them, and found three answers.",
+    name_p2:"We ask the same questions of every lesson. Only instead of a book there is a video, and instead of an observer in the back row there is a model that watched the lesson from start to finish.",
+    tri1_h:"Who is speaking",tri1_p:"Stance, movement, eye contact and confidence in front of the class.",
+    tri2_h:"How it sounds",tri2_p:"Pace, pitch, pauses and what they do to the audience.",
+    tri3_h:"What is said",tri3_p:"The lesson’s structure, transitions, questions and examples.",
+    pace_h:"How fast do you speak?",
+    pace_lede:"Read the passage aloud as if you were in front of a class. Your browser measures your pace and your vocal range, the way the report does for each stage of a lesson.",
+    passage:"Good morning, everyone. Today we will talk about one simple question: why do we remember some lessons years after they ended? The answer is almost never in the material itself. It is in the person standing in front of the room, in their voice, in the pauses they take, and in the question they asked at exactly the right moment.",
+    ro_wpm:"words per minute",ro_range:"vocal range (Hz)",pace_start:"Start reading",pace_stop:"I’ve finished",pace_again:"Read it again",
+    pace_note:"The recording stays in your browser and is not saved. Without a microphone, only pace is measured.",
+    ch1_h:"What’s in the report: one score",f_score:"Overall lesson score",f_tag:"Teaching style: focused explanation",f_dur:"Lesson length",f_aud:"Audience",f_aud_v:"Grades 7–9",f_addr:"Report addresses",f_addr_v:"Female form",f_wpm:"Speaking pace",f_wpm_v:"142 words per minute",f_sample:"Sample report",
+    ch1_p:"A score from 0 to 100 for the whole lesson, calibrated to the age of the audience you chose, and a tag that names the teaching style.",ch_link:"Analyse a lesson",
+    ch2_h:"Pace and pitch",f_pace:"Average speaking pace",f_pitch:"Pitch by lesson stage",ph1:"Opening",ph2:"Challenge",ph3:"Main part",ph4:"Discussion",ph5:"Answers",ph6:"Summary",
+    ch2_p:"Words per minute, and how your voice rises and falls between the opening, the explanation, the discussion and the summary.",
+    ch3_h:"Strengths, and gaps with a fix",f_s_h:"Eye contact with the whole class",f_s_p:"Your gaze moves across every row, the back ones too, throughout the explanation.",
+    f_g_h:"Monotone during the explanation",f_g_pts:"-4.2 pts",f_g_p:"Between minutes 12 and 19 your voice stays at one pitch and the class starts talking.",f_g_fix:"How to fix it:",f_g_fix_p:"Change your pitch when you move from a definition to an example.",
+    f_g2_h:"Back to the class while writing",f_g2_pts:"-2.1 pts",f_g2_p:"The explanation carries on while you write, and your voice gets lost.",
+    ch3_p:"What worked, what cost points, and exactly what to do differently next lesson.",
+    ch4_h:"Timeline and golden tip",f_tl:"Moments in the lesson",f_t1:"An open question to the class. Three hands go up.",f_t2:"Seven minutes of explanation without a pause.",f_t3:"A real-life example brings attention back.",f_t4:"Summing up together with the students.",f_t5:"A sudden switch to an exercise, with no instructions.",f_tip_k:"Golden tip",f_tip:"After each question, wait three seconds. The silence is part of the question.",
+    ch4_p:"Key moments are marked to the minute and second, so you can go back to them in the video.",
+    how1_h:"First, upload the lesson.",how1_p:"A video or audio file from your phone or computer, or record straight from the camera in your browser.",
+    how2_h:"Then choose the audience.",how2_p:"Grades 4–6, 7–9, 10–12 or adults, and whether the report addresses you in the male or female form. The analysis is calibrated to your choice.",
+    how3_h:"Minutes later, the report.",how3_p:"Score, pace, pitch, strengths, gaps, timeline and a golden tip. Download it as a PDF or send it by email.",
+    how4_h:"Next lesson, compare.",how4_p:"Upload your previous report and Rhetorica shows which gaps have closed and which still recur.",
+    inst_h1:"For the whole teaching staff,",inst_h2:"not just one teacher",
+    inst_p:"Schools, colleges and universities can give every teacher and lecturer an expert observation without waiting for a mentor’s next visit. Tell us about your staff and we’ll get back to you.",inst_cta:"Get in touch",
+    r1_h:"Progress tracking",r1_p:"Compare a past report with the current one: the change in score, gaps that closed and gaps that recur.",r1_a:"Past score",r1_b:"Closed gaps",r1_c:"Advice for next lesson",
+    r2_h:"Privacy",r2_p:"The video is deleted from the server, from cloud storage and from the AI engine as soon as the analysis ends. The report stays with you alone.",r2_a:"Immediate deletion",r2_b:"No archive",r2_c:"No sign-up",
+    r3_h:"Live observation",r3_p:"Record a lesson straight from your computer’s camera and microphone, with no file to upload.",r3_a:"Camera",r3_b:"Microphone",r3_c:"No files",
+    r4_h:"Hebrew and English",r4_p:"The interface, the report and the email in both languages, addressing you in the male or female form.",r4_a:"Hebrew",r4_b:"English",r4_c:"Male or female form",
+    r5_h:"A report to share",r5_p:"A designed PDF to download or email, ready for a feedback talk with a coordinator or mentor.",r5_a:"PDF",r5_b:"Email",r5_c:"Feedback talk",
+    faq_h:"Questions and answers",
+    q1:"What does Rhetorica look for?",a1:"What an experienced observer would see from the back row: how you stand and move, eye contact, pace and pitch, the lesson’s structure and the transitions between stages. The analysis is done by Google’s Gemini model, following the guidance of an expert in rhetoric and pedagogy.",
+    q2:"How long does an analysis take?",a2:"Usually a few minutes, depending on the length of the video. You can leave the page open and come back when the report is ready.",
+    q3:"What happens to my video?",a3:"It is deleted. At the end of every analysis the system deletes the file from the server, from cloud storage and from the AI engine. The report is sent to your browser and is not kept by us.",
+    q4:"Which files can I upload?",a4:"Video and audio: MP4, MOV, WebM, MP3, WAV and M4A. You can also record straight from your camera with no file at all.",
+    q5:"Do I need to sign up?",a5:"No. Open it, upload a lesson and get a report. Save the report as a PDF or send it to your email.",
+    c_h:"For schools and colleges",c_p:"Running a school, a college or a team of lecturers? Tell us how many teachers are on your staff and we’ll set up observations for all of them.",
+    c_name:"Name",c_email:"Email",c_org:"Institution and role",c_msg:"What would you like to tell us?",c_send:"Send",
+    c_ok:"Thank you. We received your details and will reply by email.",c_err:"Sending failed. Please try again in a moment.",c_bad:"Please fill in your name and a valid email address.",c_wait:"Sending…",
+    ft_app:"Analyse a lesson",ft_contact:"For schools and colleges",ft_inst:"Privacy and tracking",ft_contact2:"Contact",ft_app2:"The app",ft_top:"Back to top",
+    credits:"Pictures: “Cicero Denounces Catiline”, Cesare Maccari, 1889; “Teacher at blackboard”, 1924; “Education, school, classroom” Fortepan 3612, 1923; “Aristotle Altemps Inv8575” after Lysippos; “Mathematics lecture at the Helsinki University of Technology”, Tungsten. All public domain, via Wikimedia Commons."
+  };
+  var HE={pace_start:"להתחיל לקרוא",pace_stop:"סיימתי",pace_again:"לקרוא שוב",
+    c_ok:"תודה. קיבלנו את הפרטים ונחזור אליכם במייל.",c_err:"השליחה לא הצליחה. נסו שוב בעוד רגע.",c_bad:"מלאו שם וכתובת אימייל תקינה.",c_wait:"שולחים…"};
+  // Hebrew strings live in the markup; remember them so the toggle can return to them.
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ if(!(el.dataset.i18n in HE)) HE[el.dataset.i18n]=el.textContent; });
+  document.querySelectorAll('[data-i18n-alt]').forEach(function(el){ HE[el.dataset.i18nAlt]=el.alt; });
+
+  var lang='he';
+  function t(k){ return (lang==='en'?EN:HE)[k]||HE[k]||''; }
+  function setLang(l){
+    lang=l;
+    var root=document.documentElement;
+    root.lang=l; root.dir=l==='en'?'ltr':'rtl';
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent=t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function(el){ el.alt=t(el.dataset.i18nAlt); });
+    var b=document.getElementById('langBtn'); b.textContent=l==='en'?'עברית':'English'; b.lang=l==='en'?'he':'en';
+    document.title=l==='en'?'Rhetorica AI · An expert observer for every lesson':'Rhetorica AI · תצפית מומחה על כל שיעור';
+    document.querySelectorAll('a[href^="/app"]').forEach(function(a){ a.href='/app'+(l==='en'?'?lang=en':''); });
+    paceBtnLabel();
+    try{ localStorage.setItem('rh_lang',l); }catch(e){}
+  }
+  document.getElementById('langBtn').addEventListener('click',function(){ setLang(lang==='en'?'he':'en'); });
+  var saved=null; try{ saved=localStorage.getItem('rh_lang'); }catch(e){}
+  if(/[?&]lang=en/.test(location.search)) saved='en';
+
+  /* ---------- entrances ---------- */
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('section,.band,[data-r]').forEach(function(s){ io.observe(s); });
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.classList.add('loaded'); }); });
+
+  /* ---------- the pace test ---------- */
+  var btn=document.getElementById('paceBtn'), meter=document.getElementById('meter');
+  var wpmEl=document.getElementById('wpm'), rangeEl=document.getElementById('range'), resEl=document.getElementById('result');
+  var N=28, bars=[];
+  for(var i=0;i<N;i++){ var b=document.createElement('i'); meter.appendChild(b); bars.push(b); }
+  var state='idle', t0=0, stream=null, ctx=null, an=null, buf=null, raf=0, pitches=[], recent=[];
+  function paceBtnLabel(){ btn.textContent=t(state==='run'?'pace_stop':(state==='done'?'pace_again':'pace_start')); }
+
+  function detect(data,rate){
+    var n=data.length, rms=0; for(var i=0;i<n;i++) rms+=data[i]*data[i];
+    if(Math.sqrt(rms/n)<0.015) return 0;
+    var minLag=Math.floor(rate/400), maxLag=Math.floor(rate/70), best=0, bestLag=0;
+    for(var lag=minLag;lag<=maxLag;lag++){
+      var s=0; for(var j=0;j<n-lag;j++) s+=data[j]*data[j+lag];
+      if(s>best){ best=s; bestLag=lag; }
+    }
+    return bestLag? rate/bestLag : 0;
+  }
+  function loop(){
+    an.getFloatTimeDomainData(buf);
+    var f=detect(buf,ctx.sampleRate);
+    if(f>70&&f<400) pitches.push(f);
+    recent.push(f); if(recent.length>N) recent.shift();
+    for(var i=0;i<N;i++){ var v=recent[i]||0; bars[i].style.height=(v? Math.max(6,Math.min(100,(v-60)/(360-60)*100)) : 4)+'%'; }
+    var secs=(performance.now()-t0)/1000; wpmEl.textContent=Math.floor(secs)+'s';
+    raf=requestAnimationFrame(loop);
+  }
+  function pct(a,p){ var s=a.slice().sort(function(x,y){return x-y;}); return s[Math.floor((s.length-1)*p)]; }
+  async function start(){
+    state='run'; paceBtnLabel(); pitches=[]; recent=[]; resEl.textContent=''; rangeEl.textContent='–';
+    btn.classList.add('stop'); t0=performance.now();
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      an=ctx.createAnalyser(); an.fftSize=2048; buf=new Float32Array(an.fftSize);
+      ctx.createMediaStreamSource(stream).connect(an);
+      t0=performance.now(); loop();
+    }catch(e){
+      stream=null;
+      (function tick(){ if(state!=='run') return; wpmEl.textContent=Math.floor((performance.now()-t0)/1000)+'s'; raf=requestAnimationFrame(tick); })();
+    }
+  }
+  function stop(){
+    state='done'; paceBtnLabel(); btn.classList.remove('stop'); cancelAnimationFrame(raf);
+    var secs=(performance.now()-t0)/1000;
+    if(stream){ stream.getTracks().forEach(function(tr){tr.stop();}); stream=null; }
+    if(ctx){ ctx.close(); ctx=null; }
+    var words=document.getElementById('passage').textContent.trim().split(/\s+/).length;
+    var wpm=Math.round(words/(secs/60));
+    wpmEl.textContent=secs<3?'–':wpm;
+    if(pitches.length>20){
+      var lo=Math.round(pct(pitches,.1)), hi=Math.round(pct(pitches,.9));
+      rangeEl.textContent=lo+'–'+hi;
+      var semis=12*Math.log2(hi/lo);
+      resEl.textContent= lang==='en'
+        ? 'You read '+words+' words in '+Math.round(secs)+' seconds. Your voice moved across '+Math.round(semis)+' semitones'+(semis<5?', which listeners tend to hear as flat.':'.')+' In a full lesson, the report tracks this for every stage.'
+        : 'קראתם '+words+' מילים ב-'+Math.round(secs)+' שניות. הקול שלכם נע על פני '+Math.round(semis)+' חצאי טונים'+(semis<5?', טווח שקהל נוטה לשמוע כמונוטוני.':'.')+' בשיעור שלם, הדוח מודד את זה לכל שלב.';
+    } else {
+      resEl.textContent= lang==='en'
+        ? 'You read '+words+' words in '+Math.round(secs)+' seconds. In a full lesson, the report also measures your pitch at every stage.'
+        : 'קראתם '+words+' מילים ב-'+Math.round(secs)+' שניות. בשיעור שלם, הדוח מודד גם את גובה הקול בכל שלב.';
+    }
+  }
+  btn.addEventListener('click',function(){ state==='run'?stop():start(); });
+
+  /* ---------- contact form ---------- */
+  var form=document.getElementById('contactForm'), st=document.getElementById('formStatus');
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var d=Object.fromEntries(new FormData(form));
+    if(!d.name.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim())){ st.textContent=t('c_bad'); return; }
+    d.language=lang; st.textContent=t('c_wait');
+    try{
+      var r=await fetch('/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+      if(!r.ok) throw new Error(r.status);
+      form.reset(); st.textContent=t('c_ok');
+    }catch(err){ st.textContent=t('c_err'); }
+  });
+
+  if(saved==='en') setLang('en');
+})();
+</script>
+</body>
+</html>

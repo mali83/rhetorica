@@ -11,6 +11,7 @@ from email.mime.application import MIMEApplication
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -65,7 +66,13 @@ def extract_and_parse_json(text: str) -> dict:
 
 @app.get("/")
 async def home():
+    return FileResponse("landing.html")
+
+@app.get("/app")
+async def analysis_app():
     return FileResponse("index.html")
+
+app.mount("/landing-assets", StaticFiles(directory="landing-assets"), name="landing-assets")
 
 # מודלים של בקשות (Pydantic Models)
 class UploadUrlRequest(BaseModel):
@@ -86,7 +93,7 @@ def get_upload_url(req: UploadUrlRequest):
         target_credentials = impersonated_credentials.Credentials(
             source_credentials=source_credentials,
             target_principal=SERVICE_ACCOUNT_EMAIL,
-            target_scopes=["[https://www.googleapis.com/auth/devstorage.read_write](https://www.googleapis.com/auth/devstorage.read_write)"],
+            target_scopes=["https://www.googleapis.com/auth/devstorage.read_write"],
             lifetime=1200
         )
 
@@ -293,7 +300,47 @@ async def send_report_email(
         print(f"[EMAIL ERROR] {e}")
         raise HTTPException(status_code=500, detail=f"Failed to send email with PDF: {str(e)}")
 
-# 7. נתיב השוואת התקדמות מול דוח עבר
+# 7. נתיב פנייה ממוסדות חינוך (טופס בדף הנחיתה) - נשלח לתיבת הדואר של Rhetorica
+class ContactRequest(BaseModel):
+    name: str
+    email: str
+    institution: str = ""
+    message: str = ""
+    language: str = "he"
+    website: str = ""  # מלכודת לבוטים, שדה מוסתר בטופס
+
+@app.post("/contact")
+async def contact(req: ContactRequest):
+    if req.website:
+        return {"status": "success"}
+    if not req.name.strip() or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", req.email.strip()):
+        raise HTTPException(status_code=400, detail="Name and a valid email are required")
+    try:
+        body_text = (
+            f"שם: {req.name[:120]}\n"
+            f"אימייל: {req.email[:200]}\n"
+            f"מוסד ותפקיד: {req.institution[:200]}\n"
+            f"שפה: {req.language}\n\n"
+            f"{req.message[:3000]}"
+        )
+        msg = MIMEText(body_text, "plain", "utf-8")
+        msg["Subject"] = f"Rhetorica AI - פנייה ממוסד: {req.name[:60]}"
+        msg["From"] = f"Rhetorica AI <{SMTP_USER}>"
+        msg["To"] = SMTP_USER
+        msg["Reply-To"] = req.email.strip()
+
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(SMTP_USER, SMTP_USER, msg.as_string())
+
+        return {"status": "success"}
+
+    except Exception as e:
+        print(f"[CONTACT ERROR] {e}")
+        raise HTTPException(status_code=500, detail="Failed to send contact request")
+
+# 8. נתיב השוואת התקדמות מול דוח עבר
 @app.post("/compare-progress")
 async def compare_progress(
     past_pdf: UploadFile = File(...),

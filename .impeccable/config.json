@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing.html"
+        ],
+        "createdAt": "2026-10-31T22:40:57.389Z",
+        "reason": "Claude: static scan misses the .grid padding-inline (48px) on .pace/.band/.contact; the in-browser taste-skill inspector measured equal 48px margins at 1440/768/390"
+      }
+    ]
+  }
+}

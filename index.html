@@ -26,10 +26,10 @@
 
         <!-- Header -->
         <header class="p-6 bg-[#131735] flex justify-between items-center border-b border-gray-800 shadow-md">
-            <div class="flex items-center gap-3">
+            <a href="/" class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-[#00bfff] rounded-full flex items-center justify-center font-bold text-xl text-[#1a2049] shadow-lg shadow-[#00bfff]/30">R</div>
                 <h1 class="text-2xl font-bold tracking-wide">Rhetorica <span class="text-[#00bfff]">AI</span></h1>
-            </div>
+            </a>
 
             <div class="flex items-center gap-3">
                 <!-- בורר שפות -->
@@ -1198,6 +1198,9 @@
             populatePdfTemplate();
             window.print();
         }
+
+        // שפה מדף הנחיתה (/app?lang=en)
+        if (new URLSearchParams(location.search).get("lang") === "en") setLanguage("en");
     </script>
 </body>
 </html>
