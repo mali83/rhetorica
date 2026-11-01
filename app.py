@@ -1,222 +1,137 @@
 import streamlit as st
 import cv2
-import mediapipe as mp
 import google.generativeai as genai
 import tempfile
 import os
-from PIL import Image
 import re
-from datetime import datetime
+from PIL import Image
 from fpdf import FPDF
-# הגדרות עיצוב לפי קבוצת גיל
-THEMES = {
-    "ילדים (ד-ח)": {
-        "primary": "#FFB800",  # צהוב-כתום חם
-        "secondary": "#4CAF50", # ירוק ידידותי
-        "bg_card": "#FFF9C4",   # רקע בהיר ונעים
-        "text": "#333333",
-        "font_size": "1.2em",
-        "title_gradient": "linear-gradient(to right, #FFB800, #FF5722)"
-    },
-    "נוער (ט-יב)": {
-        "primary": "#3b82f6",  # כחול טכנולוגי
-        "secondary": "#10b981", # ירוק הייטק
-        "bg_card": "#1f2937",   # כהה ומקצועי
-        "text": "#ffffff",
-        "font_size": "1.1em",
-        "title_gradient": "linear-gradient(to right, #3b82f6, #10b981)"
-    },
-    "מורים": {
-        "primary": "#8b5cf6",  # סגול פדגוגי/אקדמי
-        "secondary": "#ec4899", # ורוד כהה
-        "bg_card": "#f3f4f6",   # אפור בהיר נקי (דמוי דאשבורד)
-        "text": "#1f2937",
-        "font_size": "1.1em",
-        "title_gradient": "linear-gradient(to right, #8b5cf6, #ec4899)"
-    }
-}
-# ==========================================
-# 1. הגדרות שפה ותרגומים
-# ==========================================
+from streamlit_extras.metric_cards import style_metric_cards
+from streamlit_extras.stylable_container import stylable_container
+
+# --- 1. הגדרות דף ---
+st.set_page_config(page_title="Rhetor-Ai-Ca Dashboard", layout="wide")
+
+# --- 2. ניהול שפה ---
+if 'lang' not in st.session_state:
+    st.session_state.lang = 'Hebrew'
+
 translations = {
-    "English": {
-        "title": "Rhetor-AI-ca Pro",
-        "sidebar_header": "Analysis Settings",
-        "purpose": "What is the goal?",
-        "purposes": ["Job Interview", "Public Speaking", "Sales Pitch", "General"],
-        "upload_label": "Upload Video (MP4, MOV)",
-        "analyze_btn": " Start Professional Analysis",
-        "spinner": "AI is analyzing your performance...",
-        "score_label": "Performance Score",
-        "download_pdf": " Download PDF Report",
-        "wait_msg": "Waiting for video upload...",
-        "dir": "ltr",
-        "align": "left",
-        "prompt_lang": "English"
+    'Hebrew': {
+        'title': 'Rhetor-Ai-Ca - דשבורד ניתוח רטורי',
+        'status': 'ממתין להעלאת קובץ וידאו...',
+        'context_lbl': 'הקשר הנאום:',
+        'age_lbl': 'שכבת גיל:',
+        'upload_lbl': 'העלאת וידאו:',
+        'btn_analyze': '🚀 התחל ניתוח מעמיק',
+        'btn_pdf': '📄 הורד דו"ח PDF',
+        'contexts': ["נאום מול קהל", "כללי", "ראיון עבודה", "שיחה חברית", "שיחת מכירה"],
+        'ages': ["כיתות ד-ח", "כיתות ט-יב", "מבוגרים"],
+        'results_header': 'תוצאות ניתוח מומחה'
     },
-    "עברית": {
-        "title": "Rhetor-AI-ca Pro",
-        "sidebar_header": "הגדרות ניתוח",
-        "purpose": "מהי מטרת הסרטון?",
-        "purposes": ["ראיון עבודה", "דיבור מול קהל", "שיחת מכירה", "כללי"],
-        "upload_label": "העלה קובץ וידאו (MP4, MOV)",
-        "analyze_btn": " התחל ניתוח מקצועי",
-        "spinner": "ה-AI מנתח את שפת הגוף שלך...",
-        "score_label": "ציון ביצוע",
-        "download_pdf": " הורד דו\"ח PDF",
-        "wait_msg": "ממתין להעלאת קובץ וידאו...",
-        "dir": "rtl",
-        "align": "right",
-        "prompt_lang": "Hebrew"
+    'English': {
+        'title': 'Rhetor-Ai-Ca - Rhetorical Analysis Dashboard',
+        'status': 'Waiting for video upload...',
+        'context_lbl': 'Speech Context:',
+        'age_lbl': 'Age Group:',
+        'upload_lbl': 'Upload Video:',
+        'btn_analyze': '🚀 Start Deep Analysis',
+        'btn_pdf': '📄 Download PDF Report',
+        'contexts': ["Public Speaking", "General", "Job Interview", "Social Talk", "Sales Pitch"],
+        'ages': ["Grades 4-8", "Grades 9-12", "Adults"],
+        'results_header': 'Expert Analysis Results'
     }
 }
+curr = translations[st.session_state.lang]
 
-# ==========================================
-# 2. אתחול ממשק והגדרות API
-# ==========================================
-st.set_page_config(page_title="Rhetor-AI-ca Pro", layout="wide")
-
-selected_lang = st.sidebar.radio("Language / שפה", ["English", "עברית"], index=0)
-t = translations[selected_lang]
-
-try:
-    API_KEY = st.secrets["GEMINI_API_KEY"]
-    genai.configure(api_key=API_KEY)
-except Exception as e:
-    st.error(f"API Configuration Error: {e}")
-    st.stop()
-
-# הזרקת CSS מותאם
-st.markdown(f"""
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
-    html, body, [data-testid="stSidebar"], .main {{
-        font-family: 'Assistant', sans-serif;
-        direction: {t['dir']};
-        text-align: {t['align']};
-    }}
-    .analysis-card {{
-        background-color: #1f2937;
-        padding: 25px;
-        border-radius: 15px;
-        border-{t['align']}: 5px solid #10b981;
-        margin-bottom: 20px;
-        color: white;
-    }}
-    .main-title {{
-        font-size: 45px;
-        font-weight: 800;
-        background: linear-gradient(to right, #3b82f6, #10b981);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        text-align: center;
-        padding: 20px;
-    }}
-    </style>
-    """, unsafe_allow_html=True)
-
-# ==========================================
-# 3. מנוע ניתוח (החלק שעבד בדיבאג)
-# ==========================================
-def get_working_model():
+# --- 3. פונקציות לוגיקה ---
+def get_analysis(image, context, age, lang):
     try:
-        models = [m.name for m in genai.list_models() if 'generateContent' in m.supported_generation_methods]
-        for target in ['models/gemini-1.5-flash', 'models/gemini-1.5-pro']:
-            if target in models: return target
-        return models[0]
-    except:
-        return 'gemini-1.5-flash'
+        genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        prompt = f"Analyze speaker. Context: {context}, Age: {age}, Lang: {lang}. Format: SCORE: [0-100] | ANALYSIS: [Feedback]"
+        response = model.generate_content([prompt, image])
+        return response.text
+    except Exception as e:
+        return f"Error: {str(e)}"
 
-def process_video_and_analyze(video_path, context_goal, lang_name):
-    cap = cv2.VideoCapture(video_path)
-    frames = []
-    # חילוץ 3 פרימים לאורך הסרטון
-    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    for i in range(3):
-        cap.set(cv2.CAP_PROP_POS_FRAMES, (total // 3) * i)
-        ret, frame = cap.read()
-        if ret:
-            frames.append(Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)))
-    cap.release()
-
-    model = genai.GenerativeModel(get_working_model())
-    prompt = f"Expert body language analysis for {context_goal}. Language: {lang_name}. Return SCORE: [0-100] and ANALYSIS: [detailed feedback]."
-    response = model.generate_content([prompt] + frames)
-    return response.text
-
-from bidi.algorithm import get_display
-
-def create_pdf(analysis_text, score, ctx):
-    # שימוש ב-fpdf2
-    from fpdf import FPDF
+def create_pdf(text):
     pdf = FPDF()
     pdf.add_page()
+    pdf.set_font("Arial", size=12)
+    # ניקוי תווים למניעת קריסה (זמני עד שנוסיף פונט עברי)
+    safe_text = text.encode('ascii', 'ignore').decode('ascii')
+    pdf.multi_cell(0, 10, txt=safe_text)
+    return bytes(pdf.output())
 
-    # טעינת פונט שתומך בעברית (חייב להיות בתיקייה שלך ב-GitHub)
-    font_path = "Assistant-Regular.ttf"
-    if os.path.exists(font_path):
-        pdf.add_font("Assistant", "", font_path)
-        pdf.set_font("Assistant", "", 12)
-    else:
-        pdf.set_font("Arial", size=12)
+# --- 4. ממשק המשתמש ---
+if st.sidebar.button("עברית / English"):
+    st.session_state.lang = 'English' if st.session_state.lang == 'Hebrew' else 'Hebrew'
+    st.rerun()
 
-    # הפיכת הטקסט לעברית ויזואלית (מימין לשמאל)
-    from bidi.algorithm import get_display
+st.title(curr['title'])
+st.markdown(f"### {curr['status']}")
 
-    title = get_display("דו\"ח ניתוח Rhetor-AI-ca Pro")
-    pdf.cell(0, 10, txt=title, ln=1, align='C')
+# יצירת הממשק העליון
+with st.container():
+    st.markdown('<div style="background-color: #f0f2f6; padding: 20px; border-radius: 10px; border: 1px solid #ddd;">', unsafe_allow_html=True)
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        sel_context = st.selectbox(curr['context_lbl'], curr['contexts'])
+    with col2:
+        sel_age = st.selectbox(curr['age_lbl'], curr['ages'])
+    with col3:
+        # הגדרת המשתנה video_file - כאן הוא נוצר לראשונה
+        video_file = st.file_uploader(curr['upload_lbl'], type=['mp4', 'mov', 'mpeg4'])
+    st.markdown('</div>', unsafe_allow_html=True)
 
-    # ניקוי תווים בעייתיים לפני הכתיבה
-    clean_analysis = analysis_text.encode('utf-8', 'ignore').decode('utf-8')
-    display_text = get_display(clean_analysis)
-
-    pdf.multi_cell(0, 10, txt=display_text, align='R')
-
-    # החזרה של ה-PDF כבייטים
-    return pdf.output()
-# ==========================================
-# 4. ממשק המשתמש (UI)
-# ==========================================
-st.markdown(f'<h1 class="main-title">{t["title"]}</h1>', unsafe_allow_html=True)
-
-with st.sidebar:
-    st.markdown(f"### {t['sidebar_header']}")
-    context = st.selectbox(t["purpose"], t["purposes"])
-    st.markdown("---")
-    video_file = st.file_uploader(t["upload_label"], type=['mp4', 'mov'])
-
-if video_file:
-    with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as tfile:
-        tfile.write(video_file.read())
-        temp_path = tfile.name
-
-    col_v, col_r = st.columns([1, 1])
-    with col_v:
+# --- 5. הרצה ותצוגה ---
+# בדיקה אם המשתמש העלה קובץ
+if video_file is not None:
+    v_col, r_col = st.columns([1.2, 1])
+    with v_col:
         st.video(video_file)
-        if st.button(t["analyze_btn"]):
-            with st.spinner(t["spinner"]):
-                try:
-                    result_text = process_video_and_analyze(temp_path, context, t['prompt_lang'])
 
-                    # חילוץ ציון וטקסט מהתשובה
-                    score_match = re.search(r"SCORE:\s*(\d+)", result_text)
-                    score = score_match.group(1) if score_match else "70"
-                    analysis = result_text.split("ANALYSIS:")[1] if "ANALYSIS:" in result_text else result_text
+    if st.button(curr['btn_analyze']):
+        with st.spinner("מנתח שכבות רטוריות..."):
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.mp4') as tfile:
+                tfile.write(video_file.read())
+                video_path = tfile.name
 
-                    with col_r:
-                        st.markdown(f"""
-                        <div class="analysis-card">
-                            <h2 style="color: #10b981;">{t['score_label']}: {score}/100</h2>
-                            <hr style="border-color: #374151;">
-                            <p style="font-size: 1.1em; line-height: 1.6;">{analysis}</p>
-                        </div>
-                        """, unsafe_allow_html=True)
+            cap = cv2.VideoCapture(video_path)
+            success, frame = cap.read()
+            if success:
+                img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                cap.release()
+                os.remove(video_path)
 
-                        pdf_data = create_pdf(analysis, score, context)
-                        st.download_button(t["download_pdf"], bytes(pdf_data), "Rhetorica_Report.pdf", "application/pdf")
-                except Exception as e:
-                    st.error(f"Analysis Error: {e}")
-                finally:
-                    if os.path.exists(temp_path): os.remove(temp_path)
-else:
-    st.info(t["wait_msg"])
+                # כאן נוצר המשתנה analysis_result רק אחרי הלחיצה על הכפתור
+                analysis_result = get_analysis(img, sel_context, sel_age, st.session_state.lang)
+
+                with r_col:
+                    st.subheader(curr['results_header'])
+                    if "Error" in analysis_result:
+                        st.error(f"⚠️ {analysis_result}")
+                    else:
+                        st.success("Analysis Complete")
+
+                        # חילוץ הציון והצגתו בכרטיס (Metric Card)
+                        score_match = re.search(r"SCORE:\s*(\d+)", analysis_result)
+                        score = score_match.group(1) if score_match else "N/A"
+                        clean_text = re.sub(r"SCORE:\s*\d+\s*\|\s*ANALYSIS:", "", analysis_result).strip()
+
+                        st.metric(label="ציון רטורי כללי", value=f"{score}/100")
+                        style_metric_cards(background_color="#ffffff", border_left_color="#359EFF")
+
+                        # תיבת ניתוח מעוצבת
+                        with stylable_container(
+                            key="res_box",
+                            css_styles="{border: 1px solid #ddd; padding: 20px; border-radius: 10px; background-color: #f9f9f9;}"
+                        ):
+                            st.markdown(clean_text)
+
+                        # כפתור PDF
+                        pdf_bytes = create_pdf(analysis_result)
+                        st.download_button(curr['btn_pdf'], data=pdf_bytes, file_name="Rhetorica_Report.pdf")
+            else:
+                st.error("לא ניתן לקרוא את קובץ הווידאו. נסי להעלות שוב.")
