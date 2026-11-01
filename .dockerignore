@@ -1,0 +1,7 @@
+# רק מה שהשרת צריך בזמן ריצה נכנס לאימג'
+*
+!main.py
+!index.html
+!landing.html
+!landing-assets/
+!requirements.txt

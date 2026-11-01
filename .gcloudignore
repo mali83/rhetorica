@@ -1,0 +1,9 @@
+# רק מה שנדרש לבנייה עולה ל-Cloud Build
+/*
+!Dockerfile
+!.dockerignore
+!main.py
+!index.html
+!landing.html
+!landing-assets/
+!requirements.txt

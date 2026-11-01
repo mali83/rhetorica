@@ -36,14 +36,16 @@ app.add_middleware(
 BUCKET_NAME = "rhetorica-videos-teacherai"
 SERVICE_ACCOUNT_EMAIL = "470821196040-compute@developer.gserviceaccount.com"
 
-API_KEY = os.environ.get("GEMINI_API_KEY", "AQ.Ab8RN6IETgRBkFmmrymgWGXUcr9EDdXo5mIkne70LvijJslidg")
+# המפתח מוגדר כמשתנה סביבה ב-Cloud Run (לא בקוד)
+API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=API_KEY)
 
 # 3. הגדרות שרת דואר לשליחת PDF
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 SMTP_USER = "malidavid83@gmail.com"
-SMTP_PASSWORD = "הסיסמה_בת_16_האותיות_ללא_רווחים"
+# App Password של Gmail, מוגדר כמשתנה סביבה ב-Cloud Run
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 
 # פונקציית עזר לפענוח JSON עמיד
 def extract_and_parse_json(text: str) -> dict:
