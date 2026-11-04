@@ -210,6 +210,17 @@
             </div>
 
             <!-- Loader -->
+            <!-- Analysis Rejection / Error Panel -->
+            <div id="analysisError" role="alert" aria-live="assertive" class="hidden mb-6 p-5 rounded-2xl border-2 border-red-300 bg-red-50 text-right flex items-start gap-4">
+                <span id="analysisErrorIcon" class="text-3xl leading-none">⚠️</span>
+                <div class="flex-1">
+                    <h4 id="analysisErrorTitle" class="font-bold text-red-700 text-lg">הסרטון נדחה</h4>
+                    <p id="analysisErrorMsg" class="text-sm text-red-800 mt-1"></p>
+                    <p id="analysisErrorReason" class="hidden text-xs text-red-600 mt-2"></p>
+                </div>
+                <button type="button" onclick="hideAnalysisError()" aria-label="סגירה" class="text-red-400 hover:text-red-700 text-xl font-bold leading-none cursor-pointer">×</button>
+            </div>
+
             <div id="loader" class="hidden text-center py-8">
                 <div class="animate-spin inline-block w-10 h-10 border-4 border-[#00bfff] border-t-transparent rounded-full mb-3"></div>
                 <p id="loader-title" class="text-[#00bfff] font-bold text-lg">Rhetorica AI מעבד ומנתח את הווידאו כעת...</p>
@@ -928,6 +939,7 @@
             const loaderTitle = document.getElementById('loader-title');
             const loaderSub = document.getElementById('loader-sub');
 
+            hideAnalysisError();
             if (loaderEl) loaderEl.classList.remove('hidden');
             if (dashboardEl) dashboardEl.classList.add('hidden');
 
@@ -991,7 +1003,17 @@
                 });
 
                 if (!analyzeResponse.ok) {
-                    throw new Error(currentLang === 'he' ? "שגיאה בניתוח הווידאו על ידי מודל ה-AI." : "AI analysis request failed.");
+                    let detail = null;
+                    try { detail = (await analyzeResponse.json()).detail; } catch (_) {}
+                    const err = new Error(
+                        (detail && detail.message) || (typeof detail === 'string' && detail) ||
+                        (currentLang === 'he' ? "שגיאה בניתוח הווידאו על ידי מודל ה-AI." : "AI analysis request failed.")
+                    );
+                    if (detail && detail.code) {
+                        err.code = detail.code;
+                        err.reason = detail.reason;
+                    }
+                    throw err;
                 }
 
                 const realAiAnalysis = await analyzeResponse.json();
@@ -1003,9 +1025,48 @@
 
             } catch (error) {
                 console.error(error);
-                alert(error.message || (currentLang === 'he' ? "שגיאה בניתוח הווידאו. ודאי ששרת הפייתון פועל." : "Analysis error. Ensure backend server is running."));
                 if (loaderEl) loaderEl.classList.add('hidden');
+                showAnalysisError(error);
             }
+        }
+
+        function showAnalysisError(error) {
+            const isEn = currentLang === 'en';
+            const box = document.getElementById('analysisError');
+            if (!box) {
+                alert(error.message);
+                return;
+            }
+            const titles = {
+                NOT_A_PRESENTATION: { icon: '🎤', he: 'הסרטון נדחה: לא זוהה מרצה', en: 'Video rejected: no speaker detected' },
+                SAFETY_BLOCKED:     { icon: '🛡️', he: 'הסרטון נחסם מטעמי בטיחות', en: 'Video blocked by safety filters' },
+            };
+            const meta = titles[error.code] || { icon: '⚠️', he: 'שגיאה בניתוח הווידאו', en: 'Analysis error' };
+
+            document.getElementById('analysisErrorIcon').textContent = meta.icon;
+            document.getElementById('analysisErrorTitle').textContent = isEn ? meta.en : meta.he;
+            document.getElementById('analysisErrorMsg').textContent = error.message ||
+                (isEn ? "Analysis error. Ensure backend server is running." : "שגיאה בניתוח הווידאו. ודאי ששרת הפייתון פועל.");
+
+            const reasonEl = document.getElementById('analysisErrorReason');
+            if (error.code === 'NOT_A_PRESENTATION' && error.reason) {
+                reasonEl.textContent = (isEn ? 'What the AI saw: ' : 'מה זיהה המודל: ') + error.reason;
+                reasonEl.classList.remove('hidden');
+            } else {
+                reasonEl.textContent = '';
+                reasonEl.classList.add('hidden');
+            }
+
+            box.dir = isEn ? 'ltr' : 'rtl';
+            box.classList.toggle('text-right', !isEn);
+            box.classList.toggle('text-left', isEn);
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hideAnalysisError() {
+            const box = document.getElementById('analysisError');
+            if (box) box.classList.add('hidden');
         }
 
         function populatePdfTemplate() {

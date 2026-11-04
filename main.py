@@ -18,8 +18,10 @@ from pydantic import BaseModel
 import google.auth
 from google.auth import impersonated_credentials
 from google.cloud import storage
+from google.api_core import exceptions as gcs_exceptions
 from google import genai
 from google.genai import types
+from google.genai import errors as genai_errors
 
 # 1. הגדרת אפליקציית FastAPI
 app = FastAPI(title="Rhetorica AI Engine - Enterprise Full Edition")
@@ -65,6 +67,60 @@ def extract_and_parse_json(text: str) -> dict:
         if match:
             return json.loads(match.group(1))
         raise
+
+# קודי דחייה שה-Frontend מזהה ומציג עליהם הודעה ייעודית
+NOT_PRESENTATION_CODE = "NOT_A_PRESENTATION"
+SAFETY_BLOCKED_CODE = "SAFETY_BLOCKED"
+
+REJECTION_MESSAGES = {
+    NOT_PRESENTATION_CODE: {
+        "he": "הסרטון נדחה: לא זוהה בו אדם שמעביר הרצאה, שיעור או אימון רטורי. יש להעלות סרטון שבו רואים או שומעים את הדובר/ת מציג/ה מול קהל או מתאמן/ת על נאום.",
+        "en": "The video was rejected: no person delivering a lecture, lesson or rhetoric practice was detected. Please upload a video of the speaker presenting or practicing a talk.",
+    },
+    SAFETY_BLOCKED_CODE: {
+        "he": "הסרטון נחסם על ידי מנגנוני הבטיחות של מודל ה-AI עקב תוכן שאינו מותר לניתוח. הקובץ נמחק מהמערכת. יש להעלות סרטון הרצאה או אימון רטורי בלבד.",
+        "en": "The video was blocked by the AI model's safety filters due to disallowed content. The file has been deleted. Please upload only a lecture or rhetoric practice video.",
+    },
+}
+
+# סיבות סיום של Gemini שמשמעותן חסימת תוכן
+SAFETY_FINISH_REASONS = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY", "RECITATION"}
+
+def _rejection(code: str, language: str, reason: str = None) -> HTTPException:
+    lang = "en" if language == "en" else "he"
+    detail = {"code": code, "message": REJECTION_MESSAGES[code][lang]}
+    if reason:
+        detail["reason"] = str(reason)[:300]
+    return HTTPException(status_code=400, detail=detail)
+
+def _enum_name(value) -> str:
+    if value is None:
+        return ""
+    return getattr(value, "name", None) or str(value).split(".")[-1]
+
+def _is_safety_blocked(response):
+    """בודק האם Gemini חסם את הבקשה או את התשובה מסיבות בטיחות."""
+    feedback = getattr(response, "prompt_feedback", None)
+    if feedback is not None and getattr(feedback, "block_reason", None):
+        return True, f"prompt blocked: {_enum_name(feedback.block_reason)}"
+
+    candidates = getattr(response, "candidates", None) or []
+    if not candidates:
+        return True, "no candidates returned"
+
+    finish = _enum_name(getattr(candidates[0], "finish_reason", None))
+    if finish in SAFETY_FINISH_REASONS:
+        return True, f"finish_reason={finish}"
+
+    for rating in getattr(candidates[0], "safety_ratings", None) or []:
+        if getattr(rating, "blocked", False):
+            return True, f"safety rating blocked: {_enum_name(getattr(rating, 'category', None))}"
+
+    return False, ""
+
+def _looks_like_safety_error(message: str) -> bool:
+    m = message.lower()
+    return any(k in m for k in ("safety", "prohibited", "blocked", "harm_category"))
 
 @app.get("/")
 async def home():
@@ -174,6 +230,22 @@ async def analyze_video(req: AnalyzeRequest):
 
         prompt = f"""
 You are an international expert in rhetoric, body language, public speaking, and pedagogy.
+
+STEP 1 - CONTENT VALIDATION (MANDATORY, BEFORE ANY ANALYSIS):
+First decide whether the attached media shows a real person delivering a lecture, lesson,
+presentation, speech, or rhetoric / public-speaking practice (an audio-only recording of a single
+person lecturing or practicing a talk also qualifies).
+It does NOT qualify if it is, for example: no person speaking, music videos, movies / TV clips,
+gameplay, screen recordings without a speaker, animals, scenery, sports, casual unrelated footage,
+or any content that is not a person presenting / speaking to an audience.
+
+If it does NOT qualify, STOP. Do not analyze. Return ONLY this JSON and nothing else:
+{{
+    "error": "{NOT_PRESENTATION_CODE}",
+    "reason": "One short sentence describing what the media actually shows"
+}}
+
+STEP 2 - ANALYSIS (only if Step 1 passed):
 Analyze the attached video from beginning to end.
 
 Calibration Details:
@@ -220,28 +292,52 @@ Required JSON Structure:
 }}
 """
 
-        response = client.models.generate_content(
-            model='gemini-2.5-flash',
-            contents=[video_file, prompt],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json"
+        try:
+            response = client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=[video_file, prompt],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json"
+                )
             )
-        )
+        except genai_errors.ClientError as api_err:
+            # Gemini דוחה לעיתים תוכן חסום כשגיאת 400 של ה-API עצמו
+            if _looks_like_safety_error(str(api_err)):
+                print(f"[SAFETY] Gemini דחה את התוכן: {api_err}")
+                raise _rejection(SAFETY_BLOCKED_CODE, req.language)
+            raise
 
-        result_json = extract_and_parse_json(response.text)
+        # שכבת הגנה 2: חסימת בטיחות של Gemini (בפרומפט או בתשובה)
+        blocked, why = _is_safety_blocked(response)
+        if blocked:
+            print(f"[SAFETY] הניתוח נחסם על ידי Gemini: {why}")
+            raise _rejection(SAFETY_BLOCKED_CODE, req.language)
+
+        result_json = extract_and_parse_json(response.text or "")
+
+        # שכבת הגנה 1: הסרטון אינו מציג מרצה / אימון רטוריקה
+        if isinstance(result_json, dict) and result_json.get("error") == NOT_PRESENTATION_CODE:
+            print(f"[VALIDATION] הסרטון נדחה - לא זוהה מרצה: {result_json.get('reason')}")
+            raise _rejection(NOT_PRESENTATION_CODE, req.language, result_json.get("reason"))
+
         print("[INFO] הניתוח הושלם בהצלחה, שולח נתונים לדפדפן...")
         return result_json
+
+    except HTTPException:
+        raise
 
     except Exception as e:
         print(f"[ERROR] תקלה במהלך העיבוד: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
     finally:
-        # ניקוי מקומי (ZDR)
-        if temp_local_path and os.path.exists(temp_local_path):
+        # ניקוי מקומי (ZDR) - נמחק תמיד, גם בדחייה או בחסימת בטיחות
+        if temp_local_path:
             try:
                 os.remove(temp_local_path)
                 print(f"[ZDR] קובץ מקומי {temp_local_path} נמחק בהצלחה.")
+            except FileNotFoundError:
+                pass
             except Exception as err:
                 print(f"[ZDR ERROR] {err}")
 
@@ -253,11 +349,12 @@ Required JSON Structure:
             except Exception as err:
                 print(f"[ZDR ERROR] {err}")
 
-        # ניקוי מ-Google Cloud Storage למניעת צבירת קבצים ועלויות
+        # ניקוי מ-Google Cloud Storage - מחיקה ישירה (ללא בדיקת exists שעלולה להיכשל בעצמה)
         try:
-            if blob.exists():
-                blob.delete()
-                print(f"[ZDR] קובץ ה-Storage {req.blob_name} נמחק בהצלחה מ-GCS.")
+            blob.delete()
+            print(f"[ZDR] קובץ ה-Storage {req.blob_name} נמחק בהצלחה מ-GCS.")
+        except gcs_exceptions.NotFound:
+            pass
         except Exception as err:
             print(f"[ZDR ERROR GCS] {err}")
 
