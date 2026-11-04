@@ -122,6 +122,61 @@ def _looks_like_safety_error(message: str) -> bool:
     m = message.lower()
     return any(k in m for k in ("safety", "prohibited", "blocked", "harm_category"))
 
+# שכבת סינון ייעודית: קריאה נפרדת ל-Gemini לפני הניתוח, עם סכמת תשובה קשיחה
+class ScreeningResult(BaseModel):
+    content_category: str          # lecture | lesson | speech | presentation | rhetoric_practice | fighting | sports | entertainment | other
+    shows_person_presenting: bool  # אדם מדבר אל קהל / מצלמה כמרצה, מורה או נואם
+    speech_is_primary: bool        # הדיבור הוא התוכן המרכזי, לא פעולה פיזית
+    contains_violence: bool        # קרבות, היאבקות, אגרוף, מכות, דחיפות, נשק
+    is_valid_for_rhetoric_analysis: bool
+    reason: str
+
+SCREENING_PROMPT = """
+You are a strict content gatekeeper for a rhetoric-coaching product. You do NOT analyze rhetoric.
+Your only job is to decide whether the attached media is eligible for public-speaking analysis.
+
+ELIGIBLE only if ALL are true:
+- A real person is delivering a lecture, lesson, speech, presentation, or rhetoric / public-speaking practice.
+- Spoken delivery to an audience or camera is the primary content for most of the media.
+- There is no physical fighting or violence.
+
+NOT ELIGIBLE (reject even if someone talks at some point):
+- Fighting of any kind: wrestling (including WWE/WWF and staged/entertainment wrestling), boxing, MMA,
+  martial arts bouts, brawls, street fights, people hitting, kicking, pushing or grappling each other.
+- Sports matches, workouts, dance, music videos, movies, TV shows, gameplay, vlogs of daily life,
+  pranks, animals, scenery, screen recordings with no speaker.
+- Physical action as the main content, with speech secondary.
+
+Do not be generous. Do not reinterpret action footage as "dramatic body language". When unsure, reject.
+Write "reason" as one short English sentence describing what the media actually shows.
+"""
+
+def screen_video(video_file):
+    """מחזיר (is_valid, code, reason). זורק HTTPException אם Gemini חסם את התוכן."""
+    response = client.models.generate_content(
+        model='gemini-2.5-flash',
+        contents=[video_file, SCREENING_PROMPT],
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=ScreeningResult,
+            temperature=0,
+        ),
+    )
+    blocked, why = _is_safety_blocked(response)
+    if blocked:
+        return False, SAFETY_BLOCKED_CODE, why
+
+    result = response.parsed
+    if result is None:
+        result = ScreeningResult(**extract_and_parse_json(response.text or ""))
+    print(f"[SCREEN] {result.model_dump()}")
+
+    if result.contains_violence:
+        return False, SAFETY_BLOCKED_CODE, result.reason
+    if not (result.is_valid_for_rhetoric_analysis and result.shows_person_presenting and result.speech_is_primary):
+        return False, NOT_PRESENTATION_CODE, result.reason
+    return True, None, result.reason
+
 @app.get("/")
 async def home():
     return FileResponse("landing.html")
@@ -215,7 +270,22 @@ async def analyze_video(req: AnalyzeRequest):
         if video_file.state.name == "FAILED":
             raise Exception("פענוח קובץ הווידאו נכשל בשרתי ה-AI.")
 
-        print("[INFO] פענוח הווידאו הסתיים. מריץ ניתוח מומחה...")
+        print("[INFO] פענוח הווידאו הסתיים. מריץ סינון תוכן...")
+
+        # שכבת הגנה 1: סינון נפרד לפני הניתוח - האם יש כאן מרצה / אימון רטורי?
+        try:
+            is_valid, reject_code, reject_reason = screen_video(video_file)
+        except genai_errors.ClientError as api_err:
+            if _looks_like_safety_error(str(api_err)):
+                print(f"[SAFETY] Gemini דחה את התוכן בשלב הסינון: {api_err}")
+                raise _rejection(SAFETY_BLOCKED_CODE, req.language)
+            raise
+        if not is_valid:
+            print(f"[VALIDATION] הסרטון נדחה בסינון ({reject_code}): {reject_reason}")
+            raise _rejection(reject_code, req.language,
+                             reject_reason if reject_code == NOT_PRESENTATION_CODE else None)
+
+        print("[INFO] הסרטון עבר סינון. מריץ ניתוח מומחה...")
 
         if req.language == "en":
             gender_term = "Speaker (Male)" if req.gender == "male" else "Speaker (Female)"
@@ -235,7 +305,8 @@ STEP 1 - CONTENT VALIDATION (MANDATORY, BEFORE ANY ANALYSIS):
 First decide whether the attached media shows a real person delivering a lecture, lesson,
 presentation, speech, or rhetoric / public-speaking practice (an audio-only recording of a single
 person lecturing or practicing a talk also qualifies).
-It does NOT qualify if it is, for example: no person speaking, music videos, movies / TV clips,
+It does NOT qualify if it is, for example: fighting or wrestling of any kind (including staged /
+entertainment wrestling), violence, no person speaking, music videos, movies / TV clips,
 gameplay, screen recordings without a speaker, animals, scenery, sports, casual unrelated footage,
 or any content that is not a person presenting / speaking to an audience.
 
